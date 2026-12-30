@@ -1,28 +1,32 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 
-version: '3'
+version: "3"
 
 vars:
-  BINARY_PATH: './artisan-doubleton-generator'
+  BINARY_PATH: "./artisan-doubleton-generator"
 
 tasks:
   build:
+    desc: Build the artisan-doubleton-generator binary
     aliases: [default]
     sources:
-      - '*.go'
-      - 'go.mod'
+      - "*.go"
+      - "go.mod"
     generates:
       - "{{ .BINARY_PATH }}"
     cmd: go build -o "{{ .BINARY_PATH }}" ./...
   run:
+    desc: Build and generate an artisan doubleton cube CSV for the given set codes (e.g. task run SET_CODES="dsk")
     deps: [build]
     requires:
-      vars: [SET_CODE]
-    cmd: "{{ .BINARY_PATH }} {{ .SET_CODE }}"
+      vars: [SET_CODES]
+    cmd: "{{ .BINARY_PATH }} {{ .SET_CODES }}"
   build-docker:
+    desc: Build the artisan-doubleton-generator Docker image
     cmd: docker build -t artisan-doubleton-generator .
   run-docker:
+    desc: Build the Docker image and generate the cube CSV for the given set codes, writing output to the current directory
     deps: [build-docker]
     requires:
-      vars: [SET_CODE]
-    cmd: docker run --rm -v "${PWD}:/work" -w /work artisan-doubleton-generator {{ .SET_CODE }}
+      vars: [SET_CODES]
+    cmd: docker run --rm -v "${PWD}:/work" -w /work artisan-doubleton-generator {{ .SET_CODES }}

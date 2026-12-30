@@ -8,6 +8,7 @@ import (
 	packagelog "log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -21,6 +22,14 @@ func fatal(log string, args ...any) {
 	if os.Getenv("DEBUG") == "1" {
 		packagelog.Default().Fatalf(log, args...)
 	}
+}
+
+func modifyFunc(elems []string, f func(elem string) string) []string {
+	finalSlice := []string{}
+	for _, elem := range elems {
+		finalSlice = append(finalSlice, f(elem))
+	}
+	return finalSlice
 }
 
 type ScryfallResponse struct {
@@ -39,10 +48,13 @@ type Card struct {
 	CollectorNumber string `json:"collector_number"`
 }
 
-func GetCardsForSet(setCode string) ([]Card, error) {
+func GetCardsForSet(setCodes []string) ([]Card, error) {
 	cards := []Card{}
 
-	apiQuery := fmt.Sprintf("set:%s+(r:common+or+r:uncommon)+-t:basic", setCode)
+	setCodesQuery := strings.Join(modifyFunc(setCodes, func(elem string) string {
+		return fmt.Sprintf("set:%s", elem)
+	}), "+or+")
+	apiQuery := fmt.Sprintf("(%s)+(r:common+or+r:uncommon)+-t:basic", setCodesQuery)
 	apiUrl := fmt.Sprintf("https://api.scryfall.com/cards/search?q=%s&unique=cards", apiQuery)
 	log("calling out to %s", apiUrl)
 
@@ -123,7 +135,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	cards, err := GetCardsForSet(os.Args[1])
+	cards, err := GetCardsForSet(os.Args[1:])
 	if err != nil {
 		fatal("%s\n", err)
 		os.Exit(1)
