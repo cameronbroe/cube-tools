@@ -41,7 +41,7 @@ func deriveCardColor(card CubeCobraCard) CardColor {
 			return CardColorGreen
 		case "Colorless":
 			return CardColorColorless
-		case "Multicolored":
+		case "Multicolored", "Hybrid":
 			return CardColorGold
 		case "Lands":
 			return CardColorLand
@@ -61,7 +61,7 @@ func deriveCardColor(card CubeCobraCard) CardColor {
 			return CardColorGreen
 		case "Colorless":
 			return CardColorColorless
-		case "Multicolored":
+		case "Multicolored", "Hybrid":
 			return CardColorGold
 		case "Lands":
 			return CardColorLand
