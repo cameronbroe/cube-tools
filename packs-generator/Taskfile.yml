@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+  CUBE_ID: "d8b9e896-d66d-4cf8-9c59-f752d78d27ac"
+  PACK_COUNT: 24
+  OUTPUT_PATH: cubePacks.txt
+  BINARY_PATH: './packs-generator'
+  IMAGE_NAME: packs-generator
+
+tasks:
+  build:
+    aliases: [default]
+    sources:
+      - '*.go'
+      - 'go.mod'
+    generates:
+      - "{{ .BINARY_PATH }}"
+    cmd: go build -o "{{ .BINARY_PATH }}" .
+  run:
+    desc: Generate packs into OUTPUT_PATH
+    deps: [build]
+    cmds:
+      # Write to a temp file first so a failed run keeps the previous packs
+      - "{{ .BINARY_PATH }} -cubeID {{ .CUBE_ID | shellQuote }} -packCount {{ .PACK_COUNT | toString | shellQuote }} > {{ .OUTPUT_PATH | shellQuote }}.tmp"
+      - mv {{ .OUTPUT_PATH | shellQuote }}.tmp {{ .OUTPUT_PATH | shellQuote }}
+  build-docker:
+    cmd: docker build -t {{ .IMAGE_NAME }} .
+  run-docker:
+    desc: Generate packs into OUTPUT_PATH using the Docker image
+    deps: [build-docker]
+    cmds:
+      - "docker run --rm {{ .IMAGE_NAME }} -cubeID {{ .CUBE_ID | shellQuote }} -packCount {{ .PACK_COUNT | toString | shellQuote }} > {{ .OUTPUT_PATH | shellQuote }}.tmp"
+      - mv {{ .OUTPUT_PATH | shellQuote }}.tmp {{ .OUTPUT_PATH | shellQuote }}

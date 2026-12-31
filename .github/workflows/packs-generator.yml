@@ -1,0 +1,43 @@
+name: Generate Cube Packs
+
+on:
+  workflow_dispatch:
+    inputs:
+      cube_id:
+        description: "CubeCobra cube ID"
+        required: false
+        default: "d8b9e896-d66d-4cf8-9c59-f752d78d27ac"
+        type: string
+      pack_count:
+        description: "Number of packs to generate"
+        required: false
+        default: 24
+        type: number
+
+jobs:
+  generate-packs:
+    name: Generate Packs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Task
+        uses: go-task/setup-task@v1
+
+      - name: Generate packs
+        working-directory: ./packs-generator
+        env:
+          CUBE_ID: ${{ inputs.cube_id }}
+          PACK_COUNT: ${{ inputs.pack_count }}
+        run: task run-docker CUBE_ID="$CUBE_ID" PACK_COUNT="$PACK_COUNT" OUTPUT_PATH=cubePacks.txt
+
+      - name: Upload packs
+        uses: actions/upload-artifact@v4
+        with:
+          name: cube-packs
+          path: packs-generator/cubePacks.txt
+          if-no-files-found: error
